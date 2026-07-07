@@ -137,7 +137,87 @@
                         </address>
                     </div>
                 </div>
-                
+                <?php
+               $next_invoice_number = get_option('next_invoice_number');
+               $format               = get_option('invoice_number_format');
+
+                if (isset($invoice)) {
+                    $format = $invoice->number_format;
+                }
+
+               $prefix = get_option('invoice_prefix');
+
+               if ($format == 1) {
+                   $__number = $next_invoice_number;
+                   if (isset($invoice)) {
+                       $__number = $invoice->number;
+                       $prefix   = '<span id="prefix">' . $invoice->prefix . '</span>';
+                   }
+               } elseif ($format == 2) {
+                   if (isset($invoice)) {
+                       $__number = $invoice->number;
+                       $prefix   = $invoice->prefix;
+                       $prefix   = '<span id="prefix">' . $prefix . '</span><span id="prefix_year">' . date('Y', strtotime($invoice->date)) . '</span>/';
+                   } else {
+                       $__number = $next_invoice_number;
+                       $prefix   = $prefix . '<span id="prefix_year">' . date('Y') . '</span>/';
+                   }
+               } elseif ($format == 3) {
+                   if (isset($invoice)) {
+                       $yy       = date('y', strtotime($invoice->date));
+                       $__number = $invoice->number;
+                       $prefix   = '<span id="prefix">' . $invoice->prefix . '</span>';
+                   } else {
+                       $yy       = date('y');
+                       $__number = $next_invoice_number;
+                   }
+               } elseif ($format == 4) {
+                   if (isset($invoice)) {
+                       $yyyy     = date('Y', strtotime($invoice->date));
+                       $mm       = date('m', strtotime($invoice->date));
+                       $__number = $invoice->number;
+                       $prefix   = '<span id="prefix">' . $invoice->prefix . '</span>';
+                   } else {
+                       $yyyy     = date('Y');
+                       $mm       = date('m');
+                       $__number = $next_invoice_number;
+                   }
+               }
+
+               $_invoice_number      = str_pad($__number, get_option('number_padding_prefixes'), '0', STR_PAD_LEFT);
+               $isedit               = isset($invoice) ? 'true' : 'false';
+               $data_original_number = isset($invoice) ? $invoice->number : 'false';
+               ?>
+                <div class="form-group">
+                    <label for="number"><?php echo _l('invoice_add_edit_number'); ?></label>
+                    <div class="input-group">
+                        <span class="input-group-addon">
+                            <?php if (isset($invoice)) { ?>
+                            <a href="#" onclick="return false;" data-toggle="popover"
+                                data-container='._transaction_form' data-html="true"
+                                data-content="<label class='control-label'><?php echo _l('settings_sales_invoice_prefix'); ?></label><div class='input-group'><input name='s_prefix' type='text' class='form-control' value='<?php echo e($invoice->prefix); ?>'></div><button type='button' onclick='save_sales_number_settings(this); return false;' data-url='<?php echo admin_url('invoices/update_number_settings/' . $invoice->id); ?>' class='btn btn-primary btn-block mtop15'><?php echo _l('submit'); ?></button>"><i
+                                    class="fa fa-cog"></i></a>
+                            <?php }
+                    echo $prefix;
+                  ?>
+                        </span>
+                        <input type="text" name="number" class="form-control" value="<?php echo e($_invoice_number); ?>"
+                            data-isedit="<?php echo e($isedit); ?>"
+                            data-original-number="<?php echo e($data_original_number); ?>">
+                        <?php if ($format == 3) { ?>
+                        <span class="input-group-addon">
+                            <span id="prefix_year" class="format-n-yy"><?php echo e($yy); ?></span>
+                        </span>
+                        <?php } elseif ($format == 4) { ?>
+                        <span class="input-group-addon">
+                            <span id="prefix_month" class="format-mm-yyyy"><?php echo e($mm); ?></span>
+                            /
+                            <span id="prefix_year" class="format-mm-yyyy"><?php echo e($yyyy); ?></span>
+                        </span>
+                        <?php } ?>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-md-6">
                         <?php $value = (isset($invoice) ? _d($invoice->date) : _d(date('Y-m-d')));

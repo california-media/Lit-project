@@ -906,13 +906,11 @@ class Proposals_model extends App_Model
 
             $data->phone            = $_data->phonenumber;
             $data->is_using_company = false;
-            if (isset($contact)) {
+            if (!empty($_data->company)) {
+                $data->to               = $_data->company;
+                $data->is_using_company = true;
+            } elseif (isset($contact)) {
                 $data->to = $contact->firstname . ' ' . $contact->lastname;
-            } else {
-                if (!empty($_data->company)) {
-                    $data->to               = $_data->company;
-                    $data->is_using_company = true;
-                }
             }
             $data->company = $_data->company;
             $data->address = clear_textarea_breaks($_data->address);

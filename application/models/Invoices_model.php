@@ -313,15 +313,20 @@ class Invoices_model extends App_Model
         $this->db->where('id',$data['company_id']);
         $company_details = $this->db->get(db_prefix().'companies')->row();
 
-        //find the number based on companies.
-        $this->db->reset_query(); $this->db->cache_off();
-        $this->db->where('company_id',$data['company_id']);
-        $_total_rows = $this->db->get(db_prefix().'invoices')->num_rows();
-
         $prefix = get_option('invoice_prefix');
-        
-        $data['prefix']             = $prefix.$company_details->company_ref.'-';
-        $data['number']             = $_total_rows+1;
+
+        $data['prefix'] = $prefix.$company_details->company_ref.'-';
+
+        if (!empty($data['number'])) {
+            $data['number'] = (int) ltrim($data['number'], '0');
+        } else {
+            //find the number based on companies.
+            $this->db->reset_query(); $this->db->cache_off();
+            $this->db->where('company_id',$data['company_id']);
+            $_total_rows = $this->db->get(db_prefix().'invoices')->num_rows();
+            $data['number'] = $_total_rows+1;
+        }
+
         $data['number_format']      = get_option('invoice_number_format');
 
 
