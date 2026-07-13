@@ -357,6 +357,11 @@ if (!function_exists('format_customer_info')) {
             $phone = $data->client->phonenumber;
         }
 
+        $clientEmail = '';
+        if (in_array($type, ['billing', 'shipping']) && isset($data->client->company_email)) {
+            $clientEmail = $data->client->company_email;
+        }
+
         $vat = '';
         if ($for == 'statement' && isset($data->vat)) {
             $vat = $data->vat;
@@ -383,6 +388,7 @@ if (!function_exists('format_customer_info')) {
         $format = _info_format_replace('phone', $phone, $format);
         $format = _info_format_replace('vat_number', $vat, $format);
         $format = _info_format_replace('vat_number_with_label', $vat == '' ? '' : _l('client_vat_number') . ': ' . $vat, $format);
+        $format = _info_format_replace('email', $clientEmail == '' ? '' : 'Email: ' . $clientEmail, $format);
 
         $customFieldsCustomer = [];
 
@@ -550,6 +556,10 @@ if (!function_exists('format_proposal_info')) {
         $proposalTo = '<b>' . $proposal->proposal_to . '</b>';
         $phone      = $proposal->phone;
         $email      = $proposal->email;
+        $contact_person   = $proposal->contact_person;
+        $contact_number   = $proposal->contact_number;
+        $trn              = $proposal->trn;
+        $place_of_supply  = $proposal->place_of_supply;
 
         if ($for == 'admin') {
             $hrefAttrs = '';
@@ -567,7 +577,7 @@ if (!function_exists('format_proposal_info')) {
         }
 
         $format = _info_format_replace('proposal_to', $proposalTo, $format);
-        $format = _info_format_replace('address', $proposal->address, $format);
+        $format = _info_format_replace('address', $proposal->address == '' ? '' : 'Add: ' . $proposal->address, $format);
         $format = _info_format_replace('city', $proposal->city, $format);
         $format = _info_format_replace('state', $proposal->state, $format);
 
@@ -575,8 +585,12 @@ if (!function_exists('format_proposal_info')) {
         $format = _info_format_replace('country_name', $countryName, $format);
 
         $format = _info_format_replace('zip_code', $proposal->zip, $format);
-        $format = _info_format_replace('phone', $phone, $format);
-        $format = _info_format_replace('email', $email, $format);
+        $format = _info_format_replace('phone', $proposal->phone == '' ? '' : 'Tel: ' . $phone, $format);
+        $format = _info_format_replace('email', $proposal->email == '' ? '' : 'Email: ' . $email, $format);
+        $format = _info_format_replace('contact_person', $contact_person == '' ? '' : 'Contact Person: ' . $contact_person, $format);
+        $format = _info_format_replace('contact_number', $contact_number == '' ? '' : 'Contact Number: ' . $contact_number, $format);
+        $format = _info_format_replace('trn', $trn == '' ? '' : 'TRN#: ' . $trn, $format);
+        $format = _info_format_replace('place_of_supply', $place_of_supply == '' ? '' : 'Place of supply: ' . $place_of_supply, $format);
 
         $whereCF = [];
         if (is_custom_fields_for_customers_portal()) {
@@ -620,7 +634,9 @@ if (!function_exists('format_organization_info')) {
         $format = _info_format_replace('country_code', get_option('invoice_company_country_code'), $format);
         $format = _info_format_replace('phone', get_option('invoice_company_phonenumber'), $format);
         $format = _info_format_replace('vat_number', $vat, $format);
-        $format = _info_format_replace('vat_number_with_label', $vat == '' ? '':_l('company_vat_number') . ': ' . $vat, $format);
+        $format = _info_format_replace('vat_number_with_label', $vat == '' ? '':'TRN: ' . $vat, $format);
+        $email  = get_option('invoice_company_email');
+        $format = _info_format_replace('email', $email == '' ? '' : 'Email: ' . $email, $format);
 
         $custom_company_fields = get_company_custom_fields();
 
@@ -664,7 +680,8 @@ if (!function_exists('format_company_info')) {
         $format = _info_format_replace('country', $company_details->country, $format);
         $format = _info_format_replace('phone', $company_details->phonenumber, $format);
         $format = _info_format_replace('vat_number', $vat, $format);
-        $format = _info_format_replace('vat_number_with_label', $vat == '' ? '':_l('company_vat_number') . ': ' . $vat, $format);
+        $format = _info_format_replace('vat_number_with_label', $vat == '' ? '':'TRN: ' . $vat, $format);
+        $format = _info_format_replace('email', $company_details->email == '' ? '' : 'Email: ' . $company_details->email, $format);
 
         // $custom_company_fields = get_company_custom_fields();
 
@@ -755,21 +772,38 @@ function update_sales_total_tax_column($id, $type, $table)
         }
     }
 
-    foreach ($taxes as $tax) {
-        $total = array_sum($tax['total']);
+    if ($type == 'proposal') {
+        $combined_base       = $data->subtotal + (float) $data->adjustment;
+        $discount_calculated = (float) $data->discount_total;
+        $reduction_ratio     = $combined_base != 0 ? ($discount_calculated / $combined_base) : 0;
 
-        if (!empty($data->adjustment)) {
-            $total += ($data->adjustment / 100) * $tax['taxrate'];
-        }
+        foreach ($taxes as $tax) {
+            $total = array_sum($tax['total']);
 
-        if ($data->discount_percent != 0 && $data->discount_type == 'before_tax') {
-            $total_tax_calculated = ($total * $data->discount_percent) / 100;
-            $total                = ($total - $total_tax_calculated);
-        } elseif ($data->discount_total != 0 && $data->discount_type == 'before_tax') {
-            $t     = ($data->discount_total / $data->subtotal) * 100;
-            $total = ($total - $total * $t / 100);
+            if (!empty($data->adjustment)) {
+                $total += ($data->adjustment / 100) * $tax['taxrate'];
+            }
+
+            $total = $total - ($total * $reduction_ratio);
+            $total_tax += $total;
         }
-        $total_tax += $total;
+    } else {
+        foreach ($taxes as $tax) {
+            $total = array_sum($tax['total']);
+
+            if (!empty($data->adjustment)) {
+                $total += ($data->adjustment / 100) * $tax['taxrate'];
+            }
+
+            if ($data->discount_percent != 0 && $data->discount_type == 'before_tax') {
+                $total_tax_calculated = ($total * $data->discount_percent) / 100;
+                $total                = ($total - $total_tax_calculated);
+            } elseif ($data->discount_total != 0 && $data->discount_type == 'before_tax') {
+                $t     = ($data->discount_total / $data->subtotal) * 100;
+                $total = ($total - $total * $t / 100);
+            }
+            $total_tax += $total;
+        }
     }
 
     $CI->db->where('id', $id);

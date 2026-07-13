@@ -42,11 +42,11 @@
                                 <?php $value = (isset($proposal) ? $proposal->subject : ''); ?>
                                 <?php $attrs = (isset($proposal) ? [] : ['autofocus' => true]); ?>
                                 <?php echo render_input('subject', 'proposal_subject', $value, 'text', $attrs); ?>
-                                
+
 
                                 <?php $selected = (isset($proposal) ? $proposal->company_id : ''); ?>
                                 <?php echo render_select('company_id', $companies, ['id', 'name','trn'], 'sales_company', $selected, ['data-width' => '100%','data-none-selected-text' => _l('dropdown_non_selected_tex')]); ?>
-                                
+
                                 <div class="form-group select-placeholder">
                                     <label for="rel_type"
                                         class="control-label"><?php echo _l('proposal_related'); ?></label>
@@ -269,7 +269,78 @@
                                         <?php $value = (isset($proposal) ? $proposal->phone : ''); ?>
                                         <?php echo render_input('phone', 'proposal_phone', $value); ?>
                                     </div>
+                                    <div class="col-md-6">
+                                        <?php $value = (isset($proposal) ? $proposal->contact_person : ''); ?>
+                                        <?php echo render_input('contact_person', 'proposal_contact_person', $value); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?php $value = (isset($proposal) ? $proposal->contact_number : ''); ?>
+                                        <?php echo render_input('contact_number', 'proposal_contact_number', $value); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?php $value = (isset($proposal) ? $proposal->trn : ''); ?>
+                                        <?php echo render_input('trn', 'proposal_trn', $value); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?php $value = (isset($proposal) ? $proposal->place_of_supply : ''); ?>
+                                        <?php echo render_input('place_of_supply', 'proposal_place_of_supply', $value); ?>
+                                    </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <hr />
+                                <div class="form-group mtop10 no-mbot">
+                                    <p><?php echo _l('proposal_customer_type'); ?></p>
+                                    <div class="onoffswitch">
+                                        <input type="checkbox" id="customer_type" class="onoffswitch-checkbox" <?php if ((isset($proposal) && $proposal->customer_type == 'event') || !isset($proposal)) {
+                                      echo 'checked';
+                                  }; ?> value="event" name="customer_type"
+                                            <?php if (!isset($proposal)) { ?>
+                                            data-event-terms="<?php echo e(get_option('predefined_terms_proposal')); ?>"
+                                            data-marketing-terms="<?php echo e(get_option('predefined_terms_proposal_marketing')); ?>"
+                                            <?php } ?>>
+                                        <label class="onoffswitch-label" for="customer_type" data-toggle="tooltip"
+                                            title="<?php echo _l('proposal_customer_type_event'); ?>"></label>
+                                    </div>
+                                </div>
+
+                                <div id="event_details_fields">
+                                    <h4 class="tw-font-semibold tw-text-base tw-text-neutral-700"><?php echo _l('proposal_event_details'); ?></h4>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? $proposal->event_name : ''); ?>
+                                            <?php echo render_input('event_name', 'proposal_event_name', $value); ?>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? _d($proposal->event_date) : ''); ?>
+                                            <?php echo render_date_input('event_date', 'proposal_event_date', $value); ?>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? $proposal->event_location : ''); ?>
+                                            <?php echo render_input('event_location', 'proposal_event_location', $value); ?>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? $proposal->event_setup : ''); ?>
+                                            <?php echo render_input('event_setup', 'proposal_event_setup', $value); ?>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? $proposal->rental_period : ''); ?>
+                                            <?php echo render_input('rental_period', 'proposal_rental_period', $value); ?>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <?php $value = (isset($proposal) ? $proposal->event_dismantle : ''); ?>
+                                            <?php echo render_input('event_dismantle', 'proposal_event_dismantle', $value); ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <?php $value = (isset($proposal) ? $proposal->terms : get_option('predefined_terms_proposal')); ?>
+                                <?php echo render_textarea('terms', 'terms_and_conditions', $value, [], [], 'mtop15'); ?>
                             </div>
                         </div>
                         <div
@@ -291,12 +362,6 @@
                     </div>
                     <hr class="hr-panel-separator" />
                     <?php $this->load->view('admin/estimates/_add_edit_items'); ?>
-                    <hr class="hr-panel-separator" />
-                    <!--updated code for terms-->
-                    <div class="panel-body">
-                        <?php $value = (isset($proposal) ? $proposal->terms : get_option('predefined_terms_proposal')); ?>
-                        <?php echo render_textarea('terms', 'terms_and_conditions', $value, [], [], 'mtop15'); ?>
-                    </div>
                 </div>
             </div>
             <?php echo form_close(); ?>
@@ -316,6 +381,24 @@ var _rel_id = $('#rel_id'),
 $(function() {
     <?php if (isset($proposal) && $proposal->rel_type === 'customer') { ?>
     init_proposal_project_select('select#project_id')
+    <?php } ?>
+
+    function toggle_event_details_fields() {
+        if ($('#customer_type').is(':checked')) {
+            $('#event_details_fields').removeClass('hide');
+        } else {
+            $('#event_details_fields').addClass('hide');
+        }
+    }
+    toggle_event_details_fields();
+    $('body').on('change', '#customer_type', toggle_event_details_fields);
+
+    <?php if (!isset($proposal)) { ?>
+    $('body').on('change', '#customer_type', function() {
+        var eventTerms     = $(this).data('event-terms') || '';
+        var marketingTerms = $(this).data('marketing-terms') || '';
+        $('textarea[name="terms"]').val($(this).is(':checked') ? eventTerms : marketingTerms);
+    });
     <?php } ?>
     $('body').on('change', '#rel_type', function() {
         if (_rel_type.val() != 'customer') {

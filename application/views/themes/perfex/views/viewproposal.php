@@ -22,6 +22,31 @@
                             <?php echo app_format_money($proposal->subtotal, $proposal->currency_name); ?>
                         </td>
                     </tr>
+                    <?php if ((int)$proposal->adjustment != 0) { ?>
+                    <tr>
+                        <td>
+                            <span class="bold tw-text-neutral-700">
+                                <?php echo _l('estimate_adjustment'); ?>
+                            </span>
+                        </td>
+                        <td class="adjustment">
+                            <?php echo app_format_money($proposal->adjustment, $proposal->currency_name); ?>
+                        </td>
+                    </tr>
+                    <?php }
+                  $total_before_discount = $proposal->subtotal + (float) $proposal->adjustment;
+                  $total_after_discount  = $total_before_discount - (float) $proposal->discount_total;
+                  ?>
+                    <tr>
+                        <td>
+                            <span class="bold tw-text-neutral-700">
+                                <?php echo _l('proposal_total_before_discount'); ?>
+                            </span>
+                        </td>
+                        <td>
+                            <?php echo app_format_money($total_before_discount, $proposal->currency_name); ?>
+                        </td>
+                    </tr>
                     <?php if (is_sale_discount_applied($proposal)) { ?>
                     <tr>
                         <td>
@@ -35,16 +60,14 @@
                             <?php echo '-' . app_format_money($proposal->discount_total, $proposal->currency_name); ?>
                         </td>
                     </tr>
-                    <?php } ?>
-                    <?php if ((int)$proposal->adjustment != 0) { ?>
                     <tr>
                         <td>
                             <span class="bold tw-text-neutral-700">
-                                <?php echo _l('estimate_adjustment'); ?>
+                                <?php echo _l('proposal_total_after_discount'); ?>
                             </span>
                         </td>
-                        <td class="adjustment">
-                            <?php echo app_format_money($proposal->adjustment, $proposal->currency_name); ?>
+                        <td>
+                            <?php echo app_format_money($total_after_discount, $proposal->currency_name); ?>
                         </td>
                     </tr>
                     <?php } ?>
@@ -164,6 +187,35 @@
             <div class="panel_s mtop20">
                 <div class="panel-body proposal-content tc-content">
                     <?php echo $proposal->content; ?>
+                    <?php if (!empty($proposal->terms)) { ?>
+                    <hr />
+                    <p class="bold"><?php echo _l('terms_and_conditions'); ?>:</p>
+                    <p><?php echo $proposal->terms; ?></p>
+                    <?php } ?>
+                    <hr />
+                    <p class="bold"><?php echo _l('proposal_declaration_title'); ?>:</p>
+                    <p><?php echo _l('proposal_declaration_text'); ?></p>
+                    <table class="table table-bordered mtop15">
+                        <tr>
+                            <td width="50%">
+                                <strong><?php echo _l('proposal_client_signature'); ?></strong>
+                                <br /><br /><br /><br /><br />
+                            </td>
+                            <td width="50%">
+                                <?php
+                                $CI = & get_instance();
+                                $CI->db->reset_query(); $CI->db->cache_off();
+                                $CI->db->where('id', $proposal->company_id);
+                                $company_stamp_details = $CI->db->get(db_prefix() . 'companies')->row();
+                                ?>
+                                <strong><?php echo _l('proposal_for_company') . ' ' . e($company_stamp_details->name); ?></strong>
+                                <br />
+                                <?php if (!empty($company_stamp_details->company_stamp)) { ?>
+                                <img src="<?php echo COMPANIES_FOLDER_VIEW . $company_stamp_details->company_stamp; ?>" style="width:120px;">
+                                <?php } ?>
+                            </td>
+                        </tr>
+                    </table>
                 </div>
             </div>
         </div>
@@ -206,6 +258,32 @@
                         <address class="tw-mb-0 proposal-html-info tw-text-neutral-500 tw-text-normal">
                             <?php echo format_proposal_info($proposal, 'html'); ?>
                         </address>
+                        <?php if ($proposal->customer_type == 'event') { ?>
+                        <hr />
+                        <table class="table table-bordered">
+                            <tr style="background-color:<?php echo pdf_company_value($proposal->company_id, 'pdf_header'); ?>;color:<?php echo pdf_company_value($proposal->company_id, 'pdf_text'); ?>;">
+                                <td colspan="4"><strong><?php echo _l('proposal_event_details'); ?></strong></td>
+                            </tr>
+                            <tr>
+                                <td width="25%"><b><?php echo _l('proposal_event_name'); ?></b></td>
+                                <td width="25%"><?php echo e($proposal->event_name); ?></td>
+                                <td width="25%"><b><?php echo _l('proposal_event_setup'); ?></b></td>
+                                <td width="25%"><?php echo e($proposal->event_setup); ?></td>
+                            </tr>
+                            <tr>
+                                <td><b><?php echo _l('proposal_event_date'); ?></b></td>
+                                <td><?php echo _d($proposal->event_date); ?></td>
+                                <td><b><?php echo _l('proposal_rental_period'); ?></b></td>
+                                <td><?php echo e($proposal->rental_period); ?></td>
+                            </tr>
+                            <tr>
+                                <td><b><?php echo _l('proposal_event_location'); ?></b></td>
+                                <td><?php echo e($proposal->event_location); ?></td>
+                                <td><b><?php echo _l('proposal_event_dismantle'); ?></b></td>
+                                <td><?php echo e($proposal->event_dismantle); ?></td>
+                            </tr>
+                        </table>
+                        <?php } ?>
                         <div class="row mtop20">
                             <?php if ($proposal->total != 0) { ?>
                             <div class="tw-text-normal col-md-12 proposal-html-total">

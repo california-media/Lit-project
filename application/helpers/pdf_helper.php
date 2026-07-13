@@ -106,6 +106,22 @@ function pdf_logo_url($id)
     }
 }
 
+function pdf_stamp_url($id)
+{
+    $CI = & get_instance();
+    $CI->db->reset_query(); $CI->db->cache_off();
+    $CI->db->where('id', $id);
+    $company_details = $CI->db->get(db_prefix().'companies')->row();
+
+    if (!empty($company_details->company_stamp)) {
+        $companyUploadPath = get_upload_path_by_type('companies');
+
+        return '<img width="120px" src="' . $companyUploadPath . $company_details->company_stamp . '">';
+    }
+
+    return '';
+}
+
 function get_bank_details($company_id)
 {
     $CI = & get_instance();

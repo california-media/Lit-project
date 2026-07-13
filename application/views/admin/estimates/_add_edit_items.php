@@ -194,6 +194,104 @@ if (isset($estimate)) {
                     <td class="subtotal">
                     </td>
                 </tr>
+                <?php if (isset($is_proposal)) { ?>
+                <tr id="adjustment_area">
+                    <td>
+                        <div class="row">
+                            <div class="col-md-7">
+                                <span
+                                    class="bold tw-text-neutral-700"><?= _l('estimate_adjustment'); ?></span>
+                            </div>
+                            <div class="col-md-5">
+                                <input type="number" data-toggle="tooltip"
+                                    data-title="<?= _l('numbers_not_formatted_while_editing'); ?>"
+                                    value="<?php if (isset($estimate)) {
+                                        echo $estimate->adjustment;
+                                    } else {
+                                        echo 0;
+                                    } ?>" class="form-control pull-left" name="adjustment">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="adjustment"></td>
+                </tr>
+                <tr id="proposal_total_before_discount">
+                    <td><span
+                            class="bold tw-text-neutral-700"><?= _l('proposal_total_before_discount'); ?>
+                            :</span>
+                    </td>
+                    <td class="value-cell">
+                    </td>
+                </tr>
+                <tr id="discount_area">
+                    <td>
+                        <div class="row">
+                            <div class="col-md-7">
+                                <span
+                                    class="bold tw-text-neutral-700"><?= _l('estimate_discount'); ?></span>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="input-group" id="discount-total">
+
+                                    <input type="number"
+                                        value="<?= isset($estimate) ? $estimate->discount_percent : 0; ?>"
+                                        class="form-control pull-left input-discount-percent<?php if (isset($estimate) && ! is_sale_discount($estimate, 'percent') && is_sale_discount_applied($estimate)) {
+                                            echo ' hide';
+                                        } ?>" min="0" max="100" name="discount_percent">
+
+                                    <input type="number" data-toggle="tooltip"
+                                        data-title="<?= _l('numbers_not_formatted_while_editing'); ?>"
+                                        value="<?= isset($estimate) ? $estimate->discount_total : 0; ?>"
+                                        class="form-control pull-left input-discount-fixed<?php if (! isset($estimate) || (isset($estimate) && ! is_sale_discount($estimate, 'fixed'))) {
+                                            echo ' hide';
+                                        } ?>" min="0" name="discount_total">
+
+                                    <div class="input-group-addon">
+                                        <div class="dropdown">
+                                            <a class="dropdown-toggle" href="#" id="dropdown_menu_tax_total_type"
+                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <span class="discount-total-type-selected">
+                                                    <?php if (! isset($estimate) || isset($estimate) && (is_sale_discount($estimate, 'percent') || ! is_sale_discount_applied($estimate))) {
+                                                        echo '%';
+                                                    } else {
+                                                        echo _l('discount_fixed_amount');
+                                                    }
+?>
+                                                </span>
+                                                <span class="caret"></span>
+                                            </a>
+                                            <ul class="dropdown-menu" id="discount-total-type-dropdown"
+                                                aria-labelledby="dropdown_menu_tax_total_type">
+                                                <li>
+                                                    <a href="#" class="discount-total-type discount-type-percent<?php if (! isset($estimate) || (isset($estimate) && is_sale_discount($estimate, 'percent')) || (isset($estimate) && ! is_sale_discount_applied($estimate))) {
+                                                        echo ' selected';
+                                                    } ?>">%</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#" class="discount-total-type discount-type-fixed<?php if (isset($estimate) && is_sale_discount($estimate, 'fixed')) {
+                                                        echo ' selected';
+                                                    } ?>">
+                                                        <?= _l('discount_fixed_amount'); ?>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="discount-total"></td>
+                </tr>
+                <tr id="proposal_total_after_discount">
+                    <td><span
+                            class="bold tw-text-neutral-700"><?= _l('proposal_total_after_discount'); ?>
+                            :</span>
+                    </td>
+                    <td class="value-cell">
+                    </td>
+                </tr>
+                <?php } else { ?>
                 <tr id="discount_area">
                     <td>
                         <div class="row">
@@ -274,6 +372,7 @@ if (isset($estimate)) {
                     </td>
                     <td class="adjustment"></td>
                 </tr>
+                <?php } ?>
                 <tr>
                     <td><span
                             class="bold tw-text-neutral-700"><?= _l('estimate_total'); ?>

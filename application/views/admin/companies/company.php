@@ -31,6 +31,26 @@
                                     </div>
                                 </div>
                                 <?php } ?>
+                                <?php if ((isset($company) && $company->company_stamp == null) || !isset($company)) { ?>
+                                <div class="form-group">
+                                    <label for="company_stamp" class="profile-image"><?php echo _l('company_edit_stamp_image'); ?></label>
+                                    <input type="file" name="company_stamp" class="form-control" id="company_stamp">
+                                </div>
+                                <?php } ?>
+                                <?php if (isset($company) && $company->company_stamp != null) { ?>
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <img src="<?php echo COMPANIES_FOLDER_VIEW.$company->company_stamp;  ?>" class="img img-responsive" style="width:20%;">
+                                        </div>
+                                        <div class="col-md-3 text-right">
+                                            <a
+                                                href="<?php echo admin_url('companies/remove_company_stamp_image/' . $company->id); ?>"><i
+                                                    class="fa fa-remove"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php } ?>
                                 <?php $value = (isset($company) ? $company->name : ''); ?>
                                 <?php $attrs = (isset($company) ? [] : ['autofocus' => true]); ?>
                                 <?php echo render_input('name', 'company_add_edit_name', $value, 'text', $attrs); ?>
@@ -46,6 +66,9 @@
 
                                 <?php $value = (isset($company) ? $company->trn : ''); ?>
                                 <?php echo render_input('trn', 'company_add_edit_trn', $value); ?>
+
+                                <?php $value = (isset($company) ? $company->email : ''); ?>
+                                <?php echo render_input('email', 'company_add_edit_email', $value, 'email'); ?>
 
                                 <?php $value = (isset($company) ? $company->address : ''); ?>
                                 <?php echo render_input('address', 'company_add_edit_address', $value);?>
@@ -82,7 +105,8 @@
                                     <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{country}</a>,
                                     <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{phone}</a>,
                                     <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{vat_number}</a>,
-                                    <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{vat_number_with_label}</a>
+                                    <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{vat_number_with_label}</a>,
+                                    <a href="#" class="company-textarea-merge-field" data-to="company_info_format">{email}</a>
                                 </p>
                                 
                             </div>

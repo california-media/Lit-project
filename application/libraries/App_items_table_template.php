@@ -121,6 +121,28 @@ abstract class App_items_table_template
      */
     public function taxes()
     {
+        if ($this->type == 'proposal') {
+            $combined_base       = $this->transaction->subtotal + (float) $this->transaction->adjustment;
+            $discount_calculated = (float) $this->transaction->discount_total;
+            $reduction_ratio     = $combined_base != 0 ? ($discount_calculated / $combined_base) : 0;
+
+            foreach ($this->taxes as $tax) {
+                $total_tax = array_sum($tax['total']);
+
+                if (!empty($this->transaction->adjustment)) {
+                    $total_tax += ($this->transaction->adjustment / 100) * $tax['taxrate'];
+                }
+
+                $total_tax = $total_tax - ($total_tax * $reduction_ratio);
+
+                $this->taxes[$tax['tax_name']]['total_tax'] = $total_tax;
+                $tax_name_array                           = explode('|', $tax['tax_name']);
+                $this->taxes[$tax['tax_name']]['taxname'] = $tax_name_array[0];
+            }
+
+            return $this->order_taxes($this->taxes);
+        }
+
         foreach ($this->taxes as $tax) {
             $total_tax = array_sum($tax['total']);
 

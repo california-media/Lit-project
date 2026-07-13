@@ -68,6 +68,40 @@ $pdf->writeHTML($tblclient, true, false, false, false, '');
 
 // Proposal Client to Part End //
 
+// Event Details Part Start //
+if ($proposal->customer_type == 'event') {
+    $pdf->Ln(2);
+
+    $tblevent = '';
+    $tblevent .= '<table width="98%" bgcolor="#fff" cellspacing="0" cellpadding="6" border="1">';
+    $tblevent .= '
+    <tr height="30" border="0" bgcolor="' . pdf_company_value($proposal->company_id,'pdf_header') . '" style="color:' . pdf_company_value($proposal->company_id,'pdf_text') . ';">
+        <td colspan="4"><strong>' . _l('proposal_event_details') . '</strong></td>
+    </tr>
+    <tr>
+        <td width="25%"><b>' . _l('proposal_event_name') . '</b></td>
+        <td width="25%">' . $proposal->event_name . '</td>
+        <td width="25%"><b>' . _l('proposal_event_setup') . '</b></td>
+        <td width="25%">' . $proposal->event_setup . '</td>
+    </tr>
+    <tr>
+        <td><b>' . _l('proposal_event_date') . '</b></td>
+        <td>' . (!empty($proposal->event_date) ? date('d M, Y', strtotime($proposal->event_date)) : '') . '</td>
+        <td><b>' . _l('proposal_rental_period') . '</b></td>
+        <td>' . $proposal->rental_period . '</td>
+    </tr>
+    <tr>
+        <td><b>' . _l('proposal_event_location') . '</b></td>
+        <td>' . $proposal->event_location . '</td>
+        <td><b>' . _l('proposal_event_dismantle') . '</b></td>
+        <td>' . $proposal->event_dismantle . '</td>
+    </tr>';
+    $tblevent .= '</table>';
+
+    $pdf->writeHTML($tblevent, true, false, false, false, '');
+}
+// Event Details Part End //
+
 
 // Proposal Items to Part Start //
 $qty_heading = _l('estimate_table_quantity_heading', '', false);
@@ -88,10 +122,26 @@ $items_html .= '<br /><br />';
 $items_html .= '';
 $items_html .= '<table cellpadding="6" style="font-size:' . ($font_size + 4) . 'px" border="1" width="99%">';
 
+$total_before_discount = $proposal->subtotal + (float) $proposal->adjustment;
+$total_after_discount  = $total_before_discount - (float) $proposal->discount_total;
+
 $items_html .= '
 <tr>
     <td align="right" width="84%"><strong>' . _l('estimate_subtotal') . '</strong></td>
     <td align="right" width="15%"> ' . app_format_money($proposal->subtotal, $proposal->currency_name) . '</td>
+</tr>';
+
+if ((int)$proposal->adjustment != 0) {
+    $items_html .= '<tr>
+    <td align="right" width="84%"><strong>' . _l('estimate_adjustment') . '</strong></td>
+    <td align="right" width="15%">' . app_format_money($proposal->adjustment, $proposal->currency_name) . '</td>
+</tr>';
+}
+
+$items_html .= '
+<tr>
+    <td align="right" width="84%"><strong>' . _l('proposal_total_before_discount') . '</strong></td>
+    <td align="right" width="15%">' . app_format_money($total_before_discount, $proposal->currency_name) . '</td>
 </tr>';
 
 if (is_sale_discount_applied($proposal)) {
@@ -105,13 +155,12 @@ if (is_sale_discount_applied($proposal)) {
     $items_html .= '</td>';
     $items_html .= '<td align="right" width="15%">-' . app_format_money($proposal->discount_total, $proposal->currency_name) . '</td>
     </tr>';
-}
 
-if ((int)$proposal->adjustment != 0) {
-    $items_html .= '<tr>
-    <td align="right" width="84%"><strong>' . _l('estimate_adjustment') . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($proposal->adjustment, $proposal->currency_name) . '</td>
-</tr>';
+    $items_html .= '
+    <tr>
+        <td align="right" width="84%"><strong>' . _l('proposal_total_after_discount') . '</strong></td>
+        <td align="right" width="15%">' . app_format_money($total_after_discount, $proposal->currency_name) . '</td>
+    </tr>';
 }
 
 foreach ($items->taxes() as $tax) {
@@ -176,4 +225,21 @@ if (!empty($proposal->terms)) {
     $pdf->Ln(2);
     $pdf->writeHTMLCell('', '', '', '', $proposal->terms, 0, 1, false, true, 'L', true);
 }
+
+$pdf->Ln(6);
+$pdf->SetFont($font_name, 'B', $font_size);
+$pdf->Cell(0, 0, _l('proposal_declaration_title') . ':', 0, 1, 'L', 0, '', 0);
+$pdf->SetFont($font_name, '', $font_size);
+$pdf->Ln(2);
+$pdf->writeHTMLCell('', '', '', '', _l('proposal_declaration_text'), 0, 1, false, true, 'L', true);
+
+$pdf->Ln(10);
+$signature_table = '<table width="98%" cellpadding="6" border="1">
+<tr>
+    <td width="50%"><strong>' . _l('proposal_client_signature') . '</strong><br /><br /><br /><br /><br /></td>
+    <td width="50%"><strong>' . _l('proposal_for_company') . ' ' . pdf_company_value($proposal->company_id, 'name') . '</strong><br />' . pdf_stamp_url($proposal->company_id) . '</td>
+</tr>
+</table>';
+$pdf->writeHTML($signature_table, true, false, false, false, '');
+
 $pdf->Ln(8);

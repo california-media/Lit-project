@@ -130,7 +130,8 @@
 	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{country_name}</a>,
 	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{phone}</a>,
 	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{vat_number}</a>,
-	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{vat_number_with_label}</a>
+	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{vat_number_with_label}</a>,
+	<a href="#" class="settings-textarea-merge-field" data-to="customer_info_format">{email}</a>
 
 </p>
 <?php $custom_fields = get_custom_fields('customers');

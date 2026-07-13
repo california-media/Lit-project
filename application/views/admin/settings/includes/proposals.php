@@ -62,6 +62,7 @@
 <hr />
 
 <?= render_textarea('settings[predefined_terms_proposal]', 'settings_predefined_predefined_term', get_option('predefined_terms_proposal'), ['rows' => 6]); ?>
+<?= render_textarea('settings[predefined_terms_proposal_marketing]', 'settings_predefined_terms_marketing', get_option('predefined_terms_proposal_marketing'), ['rows' => 6]); ?>
 </hr>
 
 <?= render_textarea('settings[proposal_info_format]', 'proposal_info_format', clear_textarea_breaks(get_option('proposal_info_format')), ['rows' => 8, 'style' => 'line-height:20px;']); ?>
@@ -74,7 +75,11 @@
     <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{country_code}</a>,
     <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{country_name}</a>,
     <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{phone}</a>,
-    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{email}</a>
+    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{email}</a>,
+    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{contact_person}</a>,
+    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{contact_number}</a>,
+    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{trn}</a>,
+    <a href="#" class="settings-textarea-merge-field" data-to="proposal_info_format">{place_of_supply}</a>
 </p>
 <?php $custom_fields = get_custom_fields('proposal');
 if (count($custom_fields) > 0) {

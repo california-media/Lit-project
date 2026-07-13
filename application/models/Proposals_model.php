@@ -66,6 +66,7 @@ class Proposals_model extends App_Model
         $data['number_format']      = 1;
 
         $data['allow_comments'] = isset($data['allow_comments']) ? 1 : 0;
+        $data['customer_type']  = isset($data['customer_type']) ? 'event' : 'marketing';
 
         $save_and_send = isset($data['save_and_send']);
 
@@ -198,6 +199,7 @@ class Proposals_model extends App_Model
         $affectedRows = 0;
 
         $data['allow_comments'] = isset($data['allow_comments']) ? 1 : 0;
+        $data['customer_type']  = isset($data['customer_type']) ? 'event' : 'marketing';
 
         $current_proposal = $this->get($id);
 

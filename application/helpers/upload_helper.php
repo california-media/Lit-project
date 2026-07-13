@@ -1076,6 +1076,51 @@ function handle_company_logo_image_upload($company_id = '')
 
     return false;
 }
+
+function handle_company_stamp_image_upload($company_id = '')
+{
+    if (isset($_FILES['company_stamp']['name']) && $_FILES['company_stamp']['name'] != '') {
+
+        $path = get_upload_path_by_type('companies');
+        // Get the temp file path
+        $tmpFilePath = $_FILES['company_stamp']['tmp_name'];
+        // Make sure we have a filepath
+        if (!empty($tmpFilePath) && $tmpFilePath != '') {
+            // Getting file extension
+            $extension          = strtolower(pathinfo($_FILES['company_stamp']['name'], PATHINFO_EXTENSION));
+            $allowed_extensions = [
+                'jpg',
+                'jpeg',
+                'png',
+            ];
+
+            $allowed_extensions = hooks()->apply_filters('staff_profile_image_upload_allowed_extensions', $allowed_extensions);
+
+            if (!in_array($extension, $allowed_extensions)) {
+                set_alert('warning', _l('file_php_extension_blocked'));
+
+                return false;
+            }
+            _maybe_create_upload_path($path);
+
+            $filename    = unique_filename($path, $_FILES['company_stamp']['name']);
+            $newFilePath = $path . $filename;
+            // Upload the file into the company uploads dir
+            if (move_uploaded_file($tmpFilePath, $newFilePath)) {
+                $CI                       = & get_instance();
+                $CI->db->reset_query(); $CI->db->cache_off();
+                $CI->db->where('id', $company_id);
+                $CI->db->update(db_prefix() . 'companies', [
+                    'company_stamp' => $filename,
+                ]);
+
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
 /**
  * Maybe upload items image
  * @param  string $item_id item_id or current logged in staff id will be used if not passed

@@ -98,6 +98,8 @@ if (total_rows(db_prefix() . 'customfields', ['fieldto' => 'customers', 'active'
                         <?php $value = (isset($client) ? $client->phonenumber : ''); ?>
                         <?= render_input('phonenumber', 'client_phonenumber', $value); ?>
                         <?php hooks()->do_action('after_customer_profile_company_phone', $client ?? null); ?>
+                        <?php $value = (isset($client) ? $client->company_email : ''); ?>
+                        <?= render_input('company_email', 'client_email', $value, 'email'); ?>
                         <?php if ((isset($client) && empty($client->website)) || ! isset($client)) {
                             $value = (isset($client) ? $client->website : '');
                             echo render_input('website', 'client_website', $value);
@@ -189,8 +191,19 @@ echo render_select('default_currency', $currencies, ['id', 'name', 'symbol'], 'i
 
                         <?php $value = (isset($client) ? $client->address : ''); ?>
                         <?= render_textarea('address', 'client_address', $value); ?>
-                        <?php $value = (isset($client) ? $client->city : ''); ?>
-                        <?= render_input('city', 'client_city', $value); ?>
+                        <?php
+                        $uae_emirates = [
+                            ['id' => 'Dubai', 'name' => 'Dubai'],
+                            ['id' => 'Abu Dhabi', 'name' => 'Abu Dhabi'],
+                            ['id' => 'Sharjah', 'name' => 'Sharjah'],
+                            ['id' => 'Ajman', 'name' => 'Ajman'],
+                            ['id' => 'Umm Al Quwain', 'name' => 'Umm Al Quwain'],
+                            ['id' => 'Ras Al Khaimah', 'name' => 'Ras Al Khaimah'],
+                            ['id' => 'Fujairah', 'name' => 'Fujairah'],
+                        ];
+                        $selected = (isset($client) ? $client->city : '');
+                        ?>
+                        <?= render_select('city', $uae_emirates, ['id', ['name']], 'client_city', $selected); ?>
                         <?php $value = (isset($client) ? $client->state : ''); ?>
                         <?= render_input('state', 'client_state', $value); ?>
                         <?php $value = (isset($client) ? $client->zip : ''); ?>
@@ -267,8 +280,8 @@ echo render_select('country', $countries, ['country_id', ['short_name']], 'clien
 
                                 <?php $value = (isset($client) ? $client->billing_street : ''); ?>
                                 <?= render_textarea('billing_street', 'billing_street', $value); ?>
-                                <?php $value = (isset($client) ? $client->billing_city : ''); ?>
-                                <?= render_input('billing_city', 'billing_city', $value); ?>
+                                <?php $selected = (isset($client) ? $client->billing_city : ''); ?>
+                                <?= render_select('billing_city', $uae_emirates, ['id', ['name']], 'billing_city', $selected); ?>
                                 <?php $value = (isset($client) ? $client->billing_state : ''); ?>
                                 <?= render_input('billing_state', 'billing_state', $value); ?>
                                 <?php $value = (isset($client) ? $client->billing_zip : ''); ?>
@@ -293,8 +306,8 @@ echo render_select('country', $countries, ['country_id', ['short_name']], 'clien
 
                                 <?php $value = (isset($client) ? $client->shipping_street : ''); ?>
                                 <?= render_textarea('shipping_street', 'shipping_street', $value); ?>
-                                <?php $value = (isset($client) ? $client->shipping_city : ''); ?>
-                                <?= render_input('shipping_city', 'shipping_city', $value); ?>
+                                <?php $selected = (isset($client) ? $client->shipping_city : ''); ?>
+                                <?= render_select('shipping_city', $uae_emirates, ['id', ['name']], 'shipping_city', $selected); ?>
                                 <?php $value = (isset($client) ? $client->shipping_state : ''); ?>
                                 <?= render_input('shipping_state', 'shipping_state', $value); ?>
                                 <?php $value = (isset($client) ? $client->shipping_zip : ''); ?>

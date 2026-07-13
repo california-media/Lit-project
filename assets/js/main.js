@@ -7511,7 +7511,9 @@ function calculate_total() {
     discount_percent = $('input[name="discount_percent"]').val(),
     discount_fixed = $('input[name="discount_total"]').val(),
     discount_total_type = $(".discount-total-type.selected"),
-    discount_type = $('select[name="discount_type"]').val();
+    discount_type = $('select[name="discount_type"]').val(),
+    is_proposal_form = $("#proposal-form").length > 0,
+    proposal_total_after_discount_row = $("#proposal_total_after_discount");
 
   $(".tax-area").remove();
 
@@ -7550,7 +7552,11 @@ function calculate_total() {
               '%)</td><td id="tax_id_' +
               slugify(taxname) +
               '"></td></tr>';
-            $(adjustment_area.length ? adjustment_area : discount_area).after(tax_row);
+            if (is_proposal_form && proposal_total_after_discount_row.length) {
+              proposal_total_after_discount_row.after(tax_row);
+            } else {
+              $(adjustment_area.length ? adjustment_area : discount_area).after(tax_row);
+            }
             taxes[taxname] = calculated_tax;
             tax_rates[taxname] = taxrate;
           }
@@ -7568,6 +7574,70 @@ function calculate_total() {
     $.each(tax_rates, function (taxname, rate) {
       taxes[taxname] = (taxes[taxname] || 0) + (adjustment_amount_for_tax / 100) * rate;
     });
+  }
+
+  if (is_proposal_form) {
+    adjustment = isNaN(adjustment_amount_for_tax) ? 0 : adjustment_amount_for_tax;
+
+    var combined_base = subtotal + adjustment;
+
+    if (
+      discount_percent !== "" &&
+      discount_percent != 0 &&
+      discount_total_type.hasClass("discount-type-percent")
+    ) {
+      total_discount_calculated = (combined_base * discount_percent) / 100;
+    } else if (
+      discount_fixed !== "" &&
+      discount_fixed != 0 &&
+      discount_total_type.hasClass("discount-type-fixed")
+    ) {
+      total_discount_calculated = parseFloat(discount_fixed);
+    }
+
+    var reduction_ratio =
+      combined_base !== 0 ? total_discount_calculated / combined_base : 0;
+    var total_after_discount = combined_base - total_discount_calculated;
+
+    $.each(taxes, function (taxname, total_tax) {
+      total_tax = total_tax - total_tax * reduction_ratio;
+      total += total_tax;
+      total_tax = format_money(total_tax);
+      $("#tax_id_" + slugify(taxname)).html(total_tax);
+    });
+
+    total = total + total_after_discount;
+
+    var discount_html = "-" + format_money(total_discount_calculated);
+    $('input[name="discount_total"]').val(
+      accounting.toFixed(total_discount_calculated, app.options.decimal_places)
+    );
+
+    $(".discount-total").html(discount_html);
+    $(".adjustment").html(format_money(adjustment));
+    $(".subtotal").html(
+      format_money(subtotal) +
+        hidden_input(
+          "subtotal",
+          accounting.toFixed(subtotal, app.options.decimal_places)
+        )
+    );
+    $("#proposal_total_before_discount .value-cell").html(
+      format_money(combined_base)
+    );
+    $("#proposal_total_after_discount .value-cell").html(
+      format_money(total_after_discount)
+    );
+    $(".total").html(
+      format_money(total) +
+        hidden_input(
+          "total",
+          accounting.toFixed(total, app.options.decimal_places)
+        )
+    );
+
+    $(document).trigger("sales-total-calculated");
+    return;
   }
 
   // Discount by percent

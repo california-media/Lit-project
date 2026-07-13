@@ -174,6 +174,7 @@ class Proposals extends AdminController
                 }
             }
         }
+        $data['is_proposal'] = true;
         if ($id == '') {
             $title = _l('add_new', _l('proposal'));
         } else {
@@ -184,7 +185,6 @@ class Proposals extends AdminController
             }
 
             $data['estimate']    = $data['proposal'];
-            $data['is_proposal'] = true;
             $title               = _l('edit', _l('proposal'));
         }
 
