@@ -36,11 +36,6 @@
                         </td>
                     </tr>
                     <?php } ?>
-                    <?php
-                  foreach ($items->taxes() as $tax) {
-                      echo '<tr class="tax-area"><td class="bold !tw-text-neutral-700">' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)</td><td>' . app_format_money($tax['total_tax'], $proposal->currency_name) . '</td></tr>';
-                  }
-                  ?>
                     <?php if ((int)$proposal->adjustment != 0) { ?>
                     <tr>
                         <td>
@@ -53,6 +48,11 @@
                         </td>
                     </tr>
                     <?php } ?>
+                    <?php
+                  foreach ($items->taxes() as $tax) {
+                      echo '<tr class="tax-area"><td class="bold !tw-text-neutral-700">' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)</td><td>' . app_format_money($tax['total_tax'], $proposal->currency_name) . '</td></tr>';
+                  }
+                  ?>
                     <tr>
                         <td>
                             <span class="bold tw-text-neutral-700">

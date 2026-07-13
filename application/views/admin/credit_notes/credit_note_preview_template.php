@@ -301,9 +301,6 @@ if (staff_can('delete', 'credit_notes')) {
                                             </td>
                                         </tr>
                                         <?php } ?>
-                                        <?php foreach ($items->taxes() as $tax) {
-                                            echo '<tr class="tax-area"><td class="tw-font-medium !tw-text-neutral-700">' . e($tax['taxname']) . ' (' . e(app_format_number($tax['taxrate'])) . '%)</td><td>' . e(app_format_money($tax['total_tax'], $credit_note->currency_name)) . '</td></tr>';
-                                        } ?>
                                         <?php if ((int) $credit_note->adjustment != 0) { ?>
                                         <tr>
                                             <td>
@@ -315,6 +312,9 @@ if (staff_can('delete', 'credit_notes')) {
                                             </td>
                                         </tr>
                                         <?php } ?>
+                                        <?php foreach ($items->taxes() as $tax) {
+                                            echo '<tr class="tax-area"><td class="tw-font-medium !tw-text-neutral-700">' . e($tax['taxname']) . ' (' . e(app_format_number($tax['taxrate'])) . '%)</td><td>' . e(app_format_money($tax['total_tax'], $credit_note->currency_name)) . '</td></tr>';
+                                        } ?>
                                         <tr>
                                             <td>
                                                 <span

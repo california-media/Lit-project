@@ -101,17 +101,17 @@ if (is_sale_discount_applied($invoice)) {
     </tr>';
 }
 
-foreach ($items->taxes() as $tax) {
-    $tbltotal .= '<tr>
-    <td align="right" width="85%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($tax['total_tax'], $invoice->currency_name) . '</td>
-</tr>';
-}
-
 if ((int) $invoice->adjustment != 0) {
     $tbltotal .= '<tr>
     <td align="right" width="85%"><strong>' . _l('invoice_adjustment') . '</strong></td>
     <td align="right" width="15%">' . app_format_money($invoice->adjustment, $invoice->currency_name) . '</td>
+</tr>';
+}
+
+foreach ($items->taxes() as $tax) {
+    $tbltotal .= '<tr>
+    <td align="right" width="85%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
+    <td align="right" width="15%">' . app_format_money($tax['total_tax'], $invoice->currency_name) . '</td>
 </tr>';
 }
 

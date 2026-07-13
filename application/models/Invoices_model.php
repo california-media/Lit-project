@@ -308,14 +308,7 @@ class Invoices_model extends App_Model
      */
     public function add($data, $expense = false)
     {
-        //get the company details.
-        $this->db->reset_query(); $this->db->cache_off();
-        $this->db->where('id',$data['company_id']);
-        $company_details = $this->db->get(db_prefix().'companies')->row();
-
-        $prefix = get_option('invoice_prefix');
-
-        $data['prefix'] = $prefix.$company_details->company_ref.'-';
+        $data['prefix'] = get_option('invoice_prefix');
 
         if (!empty($data['number'])) {
             $data['number'] = (int) ltrim($data['number'], '0');

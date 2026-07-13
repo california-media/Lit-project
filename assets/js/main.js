@@ -7498,6 +7498,7 @@ function calculate_total() {
     _amount,
     _tax_name,
     taxes = {},
+    tax_rates = {},
     taxes_rows = [],
     subtotal = 0,
     total = 0,
@@ -7505,6 +7506,7 @@ function calculate_total() {
     total_discount_calculated = 0,
     rows = $(".table.has-calculations tbody tr.item"),
     discount_area = $("#discount_area"),
+    adjustment_area = $("#adjustment_area"),
     adjustment = $('input[name="adjustment"]').val(),
     discount_percent = $('input[name="discount_percent"]').val(),
     discount_fixed = $('input[name="discount_total"]').val(),
@@ -7548,8 +7550,9 @@ function calculate_total() {
               '%)</td><td id="tax_id_' +
               slugify(taxname) +
               '"></td></tr>';
-            $(discount_area).after(tax_row);
+            $(adjustment_area.length ? adjustment_area : discount_area).after(tax_row);
             taxes[taxname] = calculated_tax;
+            tax_rates[taxname] = taxrate;
           }
         } else {
           // Increment total from this tax
@@ -7558,6 +7561,14 @@ function calculate_total() {
       });
     }
   });
+
+  // Apply tax to the management fee / adjustment amount too
+  var adjustment_amount_for_tax = parseFloat(adjustment);
+  if (!isNaN(adjustment_amount_for_tax) && adjustment_amount_for_tax !== 0) {
+    $.each(tax_rates, function (taxname, rate) {
+      taxes[taxname] = (taxes[taxname] || 0) + (adjustment_amount_for_tax / 100) * rate;
+    });
+  }
 
   // Discount by percent
   if (

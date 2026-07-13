@@ -123,6 +123,11 @@ abstract class App_items_table_template
     {
         foreach ($this->taxes as $tax) {
             $total_tax = array_sum($tax['total']);
+
+            if (!empty($this->transaction->adjustment)) {
+                $total_tax += ($this->transaction->adjustment / 100) * $tax['taxrate'];
+            }
+
             if (isset($this->transaction->discount_percent) && $this->transaction->discount_percent != 0
                 && isset($this->transaction->discount_type) && $this->transaction->discount_type == 'before_tax') {
                 $total_tax_tax_calculated = ($total_tax * $this->transaction->discount_percent) / 100;

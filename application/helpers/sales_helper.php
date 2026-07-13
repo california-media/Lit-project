@@ -717,7 +717,7 @@ function get_items_by_type($type, $id)
 function update_sales_total_tax_column($id, $type, $table)
 {
     $CI = &get_instance();
-    $CI->db->select('discount_percent, discount_type, discount_total, subtotal');
+    $CI->db->select('discount_percent, discount_type, discount_total, subtotal, adjustment');
     $CI->db->from($table);
     $CI->db->where('id', $id);
 
@@ -757,6 +757,11 @@ function update_sales_total_tax_column($id, $type, $table)
 
     foreach ($taxes as $tax) {
         $total = array_sum($tax['total']);
+
+        if (!empty($data->adjustment)) {
+            $total += ($data->adjustment / 100) * $tax['taxrate'];
+        }
+
         if ($data->discount_percent != 0 && $data->discount_type == 'before_tax') {
             $total_tax_calculated = ($total * $data->discount_percent) / 100;
             $total                = ($total - $total_tax_calculated);

@@ -254,7 +254,7 @@ if (isset($estimate)) {
                     </td>
                     <td class="discount-total"></td>
                 </tr>
-                <tr>
+                <tr id="adjustment_area">
                     <td>
                         <div class="row">
                             <div class="col-md-7">

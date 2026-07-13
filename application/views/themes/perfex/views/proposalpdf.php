@@ -107,17 +107,17 @@ if (is_sale_discount_applied($proposal)) {
     </tr>';
 }
 
-foreach ($items->taxes() as $tax) {
-    $items_html .= '<tr>
-    <td align="right" width="84%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($tax['total_tax'], $proposal->currency_name) . '</td>
-</tr>';
-}
-
 if ((int)$proposal->adjustment != 0) {
     $items_html .= '<tr>
     <td align="right" width="84%"><strong>' . _l('estimate_adjustment') . '</strong></td>
     <td align="right" width="15%">' . app_format_money($proposal->adjustment, $proposal->currency_name) . '</td>
+</tr>';
+}
+
+foreach ($items->taxes() as $tax) {
+    $items_html .= '<tr>
+    <td align="right" width="84%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
+    <td align="right" width="15%">' . app_format_money($tax['total_tax'], $proposal->currency_name) . '</td>
 </tr>';
 }
 $items_html .= '
