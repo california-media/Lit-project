@@ -915,11 +915,15 @@ class Proposals_model extends App_Model
                 $data->to = $contact->firstname . ' ' . $contact->lastname;
             }
             $data->company = $_data->company;
-            $data->address = clear_textarea_breaks($_data->address);
-            $data->zip     = $_data->zip;
-            $data->country = $_data->country;
-            $data->state   = $_data->state;
-            $data->city    = $_data->city;
+            $data->address         = clear_textarea_breaks($_data->address);
+            $data->zip             = $_data->zip;
+            $data->country         = $_data->country;
+            $data->state           = $_data->state;
+            $data->city            = $_data->city;
+            $data->contact_person  = $_data->contact_person;
+            $data->contact_number  = $_data->contact_number;
+            $data->trn             = $_data->trn;
+            $data->place_of_supply = $_data->place_of_supply;
 
             $default_currency = $this->clients_model->get_customer_default_currency($rel_id);
             if ($default_currency != 0) {

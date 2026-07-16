@@ -100,6 +100,34 @@ if (total_rows(db_prefix() . 'customfields', ['fieldto' => 'customers', 'active'
                         <?php hooks()->do_action('after_customer_profile_company_phone', $client ?? null); ?>
                         <?php $value = (isset($client) ? $client->company_email : ''); ?>
                         <?= render_input('company_email', 'client_email', $value, 'email'); ?>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <?php $value = (isset($client) ? $client->contact_person : ''); ?>
+                                <?= render_input('contact_person', 'Contact Person', $value); ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?php $value = (isset($client) ? $client->contact_number : ''); ?>
+                                <?= render_input('contact_number', 'Contact Number', $value); ?>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <?php $value = (isset($client) ? $client->trn : ''); ?>
+                                <?= render_input('trn', 'TRN#', $value); ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?php $pos_value = (isset($client) ? $client->place_of_supply : ''); ?>
+                                <div class="form-group">
+                                    <label for="place_of_supply">Place of Supply</label>
+                                    <select name="place_of_supply" id="place_of_supply" class="selectpicker" data-width="100%">
+                                        <option value="">-- Select --</option>
+                                        <?php foreach (['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'] as $emirate): ?>
+                                        <option value="<?= $emirate; ?>"<?= $pos_value === $emirate ? ' selected' : ''; ?>><?= $emirate; ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                         <?php if ((isset($client) && empty($client->website)) || ! isset($client)) {
                             $value = (isset($client) ? $client->website : '');
                             echo render_input('website', 'client_website', $value);

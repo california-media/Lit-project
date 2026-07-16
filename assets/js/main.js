@@ -2681,7 +2681,24 @@ $(function () {
   });
 
   // Recaulciate total on these changes
-  $("body").on("change", 'input[name="adjustment"],select.tax', function () {
+  $("body").on("change", 'input[name="adjustment"],input[name="adjustment_percent"],select.tax', function () {
+    calculate_total();
+  });
+
+  $("body").on("click", ".adjustment-total-type", function (e) {
+    e.preventDefault();
+    $("#adjustment-type-dropdown").find(".adjustment-total-type").removeClass("selected");
+    $(this).addClass("selected");
+    $(".adjustment-type-selected").html($(this).text());
+    var isPercent = $(this).hasClass("adjustment-type-percent");
+    $('input[name="adjustment_type"]').val(isPercent ? "percent" : "fixed");
+    if (isPercent) {
+      $(".input-adjustment-fixed").addClass("hide");
+      $(".input-adjustment-percent").removeClass("hide");
+    } else {
+      $(".input-adjustment-percent").addClass("hide");
+      $(".input-adjustment-fixed").removeClass("hide");
+    }
     calculate_total();
   });
 
@@ -2888,6 +2905,16 @@ $(function () {
         : projectsWrapper.addClass("hide");
       s_currency.selectpicker("refresh");
       init_currency();
+
+      // Prefill client info fields on estimate/quotation form
+      if (typeof response.client_email !== "undefined") {
+        $("#est_client_email").val(response.client_email || "");
+        $("#est_client_tel").val(response.client_tel || "");
+        $("#est_contact_person").val(response.contact_person || "");
+        $("#est_contact_number").val(response.contact_number || "");
+        $("#est_trn").val(response.trn || "");
+        $("#est_place_of_supply").selectpicker("val", response.place_of_supply || "").selectpicker("refresh");
+      }
     });
   });
 
@@ -7568,6 +7595,14 @@ function calculate_total() {
     }
   });
 
+  // Percent adjustment: convert % of subtotal to fixed amount
+  if ($(".adjustment-total-type.selected").hasClass("adjustment-type-percent")) {
+    var adj_pct_val = parseFloat($('input[name="adjustment_percent"]').val()) || 0;
+    var adj_computed = accounting.toFixed((subtotal * adj_pct_val) / 100, app.options.decimal_places);
+    adjustment = String(adj_computed);
+    $('input[name="adjustment"]').val(adj_computed);
+  }
+
   // Apply tax to the management fee / adjustment amount too
   var adjustment_amount_for_tax = parseFloat(adjustment);
   if (!isNaN(adjustment_amount_for_tax) && adjustment_amount_for_tax !== 0) {
@@ -7640,6 +7675,11 @@ function calculate_total() {
     return;
   }
 
+  // Compute combined base (subtotal + management fee) for invoice discount
+  var inv_adj = parseFloat(adjustment);
+  inv_adj = isNaN(inv_adj) ? 0 : inv_adj;
+  var inv_combined_base = subtotal + inv_adj;
+
   // Discount by percent
   if (
     discount_percent !== "" &&
@@ -7647,7 +7687,7 @@ function calculate_total() {
     discount_type == "before_tax" &&
     discount_total_type.hasClass("discount-type-percent")
   ) {
-    total_discount_calculated = (subtotal * discount_percent) / 100;
+    total_discount_calculated = (inv_combined_base * discount_percent) / 100;
   } else if (
     discount_fixed !== "" &&
     discount_fixed != 0 &&
@@ -7672,7 +7712,7 @@ function calculate_total() {
       discount_type == "before_tax" &&
       discount_total_type.hasClass("discount-type-fixed")
     ) {
-      var t = (discount_fixed / subtotal) * 100;
+      var t = inv_combined_base !== 0 ? (discount_fixed / inv_combined_base) * 100 : 0;
       total_tax = total_tax - (total_tax * t) / 100;
     }
 
@@ -7690,7 +7730,7 @@ function calculate_total() {
     discount_type == "after_tax" &&
     discount_total_type.hasClass("discount-type-percent")
   ) {
-    total_discount_calculated = (total * discount_percent) / 100;
+    total_discount_calculated = (inv_combined_base * discount_percent) / 100;
   } else if (
     discount_fixed !== "" &&
     discount_fixed != 0 &&

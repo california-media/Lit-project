@@ -282,8 +282,16 @@
                                         <?php echo render_input('trn', 'proposal_trn', $value); ?>
                                     </div>
                                     <div class="col-md-6">
-                                        <?php $value = (isset($proposal) ? $proposal->place_of_supply : ''); ?>
-                                        <?php echo render_input('place_of_supply', 'proposal_place_of_supply', $value); ?>
+                                        <?php $pos_value = (isset($proposal) ? $proposal->place_of_supply : ''); ?>
+                                        <div class="form-group">
+                                            <label for="place_of_supply">Place of Supply</label>
+                                            <select name="place_of_supply" id="place_of_supply" class="selectpicker" data-width="100%">
+                                                <option value="">-- Select --</option>
+                                                <?php foreach (['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'] as $emirate): ?>
+                                                <option value="<?= $emirate; ?>"<?= $pos_value === $emirate ? ' selected' : ''; ?>><?= $emirate; ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -436,6 +444,10 @@ $(function() {
                     $('input[name="state"]').val(response.state);
                     $('input[name="zip"]').val(response.zip);
                     $('select[name="country"]').selectpicker('val', response.country);
+                    $('input[name="contact_person"]').val(response.contact_person || '');
+                    $('input[name="contact_number"]').val(response.contact_number || '');
+                    $('input[name="trn"]').val(response.trn || '');
+                    $('select[name="place_of_supply"]').selectpicker('val', response.place_of_supply || '').selectpicker('refresh');
                     var currency_selector = $('#currency');
                     if (_rel_type.val() == 'customer') {
                         if (typeof(currency_selector.attr('multi-currency')) == 'undefined') {

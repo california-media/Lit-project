@@ -146,11 +146,43 @@ if (! empty($estimate->clientnote)) {
     $pdf->writeHTMLCell('', '', '', '', $estimate->clientnote, 0, 1, false, true, 'L', true);
 }
 
-if (! empty($estimate->terms)) {
+$pdf_terms = (!empty($estimate->is_event) && !empty($estimate->event_terms))
+    ? $estimate->event_terms
+    : $estimate->terms;
+
+if (! empty($pdf_terms)) {
     $pdf->Ln(4);
     $pdf->SetFont($font_name, 'B', $font_size);
     $pdf->Cell(0, 0, _l('terms_and_conditions') . ':', 0, 1, 'L', 0, '', 0);
     $pdf->SetFont($font_name, '', $font_size);
     $pdf->Ln(2);
-    $pdf->writeHTMLCell('', '', '', '', $estimate->terms, 0, 1, false, true, 'L', true);
+    $pdf->writeHTMLCell('', '', '', '', clean_html_for_pdf($pdf_terms), 0, 1, false, true, 'L', true);
+}
+
+function clean_html_for_pdf($html) {
+    $html = preg_replace(
+        '/<span[^>]*class="[^"]*(?:MacChromeBold|Bold)[^"]*"[^>]*>(.*?)<\/span>/is',
+        '<strong>$1</strong>',
+        $html
+    );
+    $html = preg_replace('/<span[^>]*>/i', '', $html);
+    $html = str_replace('</span>', '', $html);
+    $html = preg_replace('/<div[^>]*>/i', '', $html);
+    $html = str_replace('</div>', '', $html);
+    // Convert <li><p>text</p></li> (Word paste) to • text<br/><br/>
+    $html = preg_replace('/<li[^>]*>\s*<p[^>]*>/i', '• ', $html);
+    $html = preg_replace('/<\/p>\s*<\/li>/i', '<br/>', $html);
+    // Plain <li> without inner <p>
+    $html = preg_replace('/<li[^>]*>/i', '• ', $html);
+    $html = str_replace('</li>', '<br/>', $html);
+    $html = preg_replace('/<\/?[uo]l[^>]*>/i', '', $html);
+    $html = preg_replace('/<(p|h[1-6])[^>]*>/i', '<$1>', $html);
+    $html = preg_replace('/<p>(\s|&nbsp;)*<\/p>/i', '', $html);
+    $html = preg_replace('/<p>/i', '<br/>', $html);
+    $html = str_replace('</p>', '<br/><br/>', $html);
+    $html = preg_replace('/(<strong>\s*){2,}/i', '<strong>', $html);
+    $html = preg_replace('/(<\/strong>\s*){2,}/i', '</strong>', $html);
+    $html = preg_replace('/(<br\s*\/?>(\s|&nbsp;)*){3,}/i', '<br/><br/>', $html);
+    $html = preg_replace('/^(<br\s*\/?>(\s|&nbsp;)*)+/i', '', $html);
+    return trim($html);
 }

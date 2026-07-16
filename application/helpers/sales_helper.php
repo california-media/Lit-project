@@ -390,6 +390,14 @@ if (!function_exists('format_customer_info')) {
         $format = _info_format_replace('vat_number_with_label', $vat == '' ? '' : _l('client_vat_number') . ': ' . $vat, $format);
         $format = _info_format_replace('email', $clientEmail == '' ? '' : 'Email: ' . $clientEmail, $format);
 
+        $trn = '';
+        if (isset($data->trn) && $data->trn != '') {
+            $trn = $data->trn;
+        } elseif (in_array($type, ['billing', 'shipping']) && isset($data->client->trn)) {
+            $trn = $data->client->trn;
+        }
+        $format = _info_format_replace('trn', $trn == '' ? '' : 'TRN#: ' . $trn, $format);
+
         $customFieldsCustomer = [];
 
         // On shipping address no custom fields are shown
@@ -799,8 +807,9 @@ function update_sales_total_tax_column($id, $type, $table)
                 $total_tax_calculated = ($total * $data->discount_percent) / 100;
                 $total                = ($total - $total_tax_calculated);
             } elseif ($data->discount_total != 0 && $data->discount_type == 'before_tax') {
-                $t     = ($data->discount_total / $data->subtotal) * 100;
-                $total = ($total - $total * $t / 100);
+                $discount_base = $data->subtotal + (float) $data->adjustment;
+                $t             = $discount_base != 0 ? ($data->discount_total / $discount_base) * 100 : 0;
+                $total         = ($total - $total * $t / 100);
             }
             $total_tax += $total;
         }

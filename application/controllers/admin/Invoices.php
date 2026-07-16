@@ -93,6 +93,16 @@ class Invoices extends AdminController
             $data['billing_shipping'] = $this->clients_model->get_customer_billing_and_shipping_details($customer_id);
             $data['client_currency']  = $this->clients_model->get_customer_default_currency($customer_id);
 
+            $client_row = $this->db->select('company_email, phonenumber, contact_person, contact_number, trn, place_of_supply')
+                ->where('userid', $customer_id)
+                ->get(db_prefix() . 'clients')->row();
+            $data['client_email']      = $client_row ? $client_row->company_email : '';
+            $data['client_tel']        = $client_row ? $client_row->phonenumber : '';
+            $data['contact_person']    = $client_row ? $client_row->contact_person : '';
+            $data['contact_number']    = $client_row ? $client_row->contact_number : '';
+            $data['trn']               = $client_row ? $client_row->trn : '';
+            $data['place_of_supply']   = $client_row ? $client_row->place_of_supply : '';
+
             $data['customer_has_projects'] = customer_has_projects($customer_id);
             $data['billable_tasks']        = $this->tasks_model->get_billable_tasks($customer_id);
 

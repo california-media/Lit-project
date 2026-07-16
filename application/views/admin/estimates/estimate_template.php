@@ -107,6 +107,54 @@
                         </address>
                     </div>
                 </div>
+                <div class="row" id="client_info_fields" style="margin-top:10px;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><?php echo _l('client_email'); ?></label>
+                            <input type="text" name="client_email" class="form-control" id="est_client_email"
+                                value="<?php echo isset($estimate) ? e($estimate->client_email) : ''; ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Tel</label>
+                            <input type="text" name="client_tel" class="form-control" id="est_client_tel"
+                                value="<?php echo isset($estimate) ? e($estimate->client_tel) : ''; ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Contact Person</label>
+                            <input type="text" name="contact_person" class="form-control" id="est_contact_person"
+                                value="<?php echo isset($estimate) ? e($estimate->contact_person) : ''; ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="text" name="contact_number" class="form-control" id="est_contact_number"
+                                value="<?php echo isset($estimate) ? e($estimate->contact_number) : ''; ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>TRN#</label>
+                            <input type="text" name="trn" class="form-control" id="est_trn"
+                                value="<?php echo isset($estimate) ? e($estimate->trn) : ''; ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Place of Supply</label>
+                            <select name="place_of_supply" id="est_place_of_supply" class="selectpicker" data-width="100%">
+                                <option value="">-- Select --</option>
+                                <?php foreach (['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'] as $emirate): ?>
+                                <option value="<?= $emirate; ?>"<?= (isset($estimate) && $estimate->place_of_supply === $emirate) ? ' selected' : ''; ?>><?= $emirate; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 <?php
                $next_estimate_number = get_option('next_estimate_number');
                $format               = get_option('estimate_number_format');
@@ -318,9 +366,26 @@
         <?php
             $value = (isset($estimate) ? $estimate->clientnote : get_option('predefined_clientnote_estimate'));
             echo render_textarea('clientnote', 'estimate_add_edit_client_note', $value);
-            $value = (isset($estimate) ? $estimate->terms : get_option('predefined_terms_estimate'));
-            echo render_textarea('terms', 'terms_and_conditions', $value, [], [], 'mtop15');
         ?>
+        <div class="form-group mtop15">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" name="is_event" id="is_event" value="1"
+                    <?php echo (isset($estimate) && $estimate->is_event == 1) ? 'checked' : ''; ?>>
+                <label for="is_event"><strong>Event</strong></label>
+            </div>
+        </div>
+        <div id="regular_terms_wrapper">
+            <div class="form-group mtop15">
+                <label><?php echo _l('terms_and_conditions'); ?></label>
+                <textarea name="terms" id="terms" class="tinymce"><?php echo isset($estimate) ? $estimate->terms : get_option('predefined_terms_estimate'); ?></textarea>
+            </div>
+        </div>
+        <div id="event_terms_wrapper" <?php echo (!isset($estimate) || (isset($estimate) && $estimate->is_event != 1)) ? 'style="display:none;"' : ''; ?>>
+            <div class="form-group mtop15">
+                <label>Event Terms &amp; Conditions</label>
+                <textarea name="event_terms" id="event_terms" class="tinymce"><?php echo isset($estimate) ? $estimate->event_terms : ''; ?></textarea>
+            </div>
+        </div>
     </div>
 </div>
 

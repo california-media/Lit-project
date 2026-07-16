@@ -61,8 +61,8 @@
 <?php render_yes_no_option('allow_staff_view_proposals_assigned', 'allow_staff_view_proposals_assigned'); ?>
 <hr />
 
-<?= render_textarea('settings[predefined_terms_proposal]', 'settings_predefined_predefined_term', get_option('predefined_terms_proposal'), ['rows' => 6]); ?>
-<?= render_textarea('settings[predefined_terms_proposal_marketing]', 'settings_predefined_terms_marketing', get_option('predefined_terms_proposal_marketing'), ['rows' => 6]); ?>
+<?= render_textarea('settings[predefined_terms_proposal]', 'settings_predefined_predefined_term', get_option('predefined_terms_proposal'), ['rows' => 6, 'class' => 'tinymce']); ?>
+<?= render_textarea('settings[predefined_terms_proposal_marketing]', 'settings_predefined_terms_marketing', get_option('predefined_terms_proposal_marketing'), ['rows' => 6, 'class' => 'tinymce']); ?>
 </hr>
 
 <?= render_textarea('settings[proposal_info_format]', 'proposal_info_format', clear_textarea_breaks(get_option('proposal_info_format')), ['rows' => 8, 'style' => 'line-height:20px;']); ?>

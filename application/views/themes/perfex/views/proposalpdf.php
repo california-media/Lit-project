@@ -198,14 +198,52 @@ $pdf->writeHTML($html, true, false, true, false, '');
 
 // $pdf->Ln(8);
 
+// Strip Microsoft Word/Office paste markup so TCPDF can render bold and spacing correctly
+function clean_html_for_pdf($html) {
+    // Bold via Word CSS class → <strong>
+    $html = preg_replace(
+        '/<span[^>]*class="[^"]*(?:MacChromeBold|Bold)[^"]*"[^>]*>(.*?)<\/span>/is',
+        '<strong>$1</strong>',
+        $html
+    );
+    // Strip remaining <span> tags (keep text)
+    $html = preg_replace('/<span[^>]*>/i', '', $html);
+    $html = str_replace('</span>', '', $html);
+    // Strip <div> wrappers (keep text)
+    $html = preg_replace('/<div[^>]*>/i', '', $html);
+    $html = str_replace('</div>', '', $html);
+    // Convert <li><p>text</p></li> (Word paste) to • text<br/><br/>
+    $html = preg_replace('/<li[^>]*>\s*<p[^>]*>/i', '• ', $html);
+    $html = preg_replace('/<\/p>\s*<\/li>/i', '<br/>', $html);
+    // Plain <li> without inner <p>
+    $html = preg_replace('/<li[^>]*>/i', '• ', $html);
+    $html = str_replace('</li>', '<br/>', $html);
+    $html = preg_replace('/<\/?[uo]l[^>]*>/i', '', $html);
+    // Strip attributes from remaining block tags
+    $html = preg_replace('/<(p|h[1-6])[^>]*>/i', '<$1>', $html);
+    // Remove empty paragraphs before stripping <p> tags
+    $html = preg_replace('/<p>(\s|&nbsp;)*<\/p>/i', '', $html);
+    // <p> → <br/> so headings/paragraphs get a gap before them
+    $html = preg_replace('/<p>/i', '<br/>', $html);
+    $html = str_replace('</p>', '<br/><br/>', $html);
+    // Collapse double <strong>
+    $html = preg_replace('/(<strong>\s*){2,}/i', '<strong>', $html);
+    $html = preg_replace('/(<\/strong>\s*){2,}/i', '</strong>', $html);
+    // Collapse excessive line breaks (3+ → 2), also handle &nbsp; between br tags
+    $html = preg_replace('/(<br\s*\/?>(\s|&nbsp;)*){3,}/i', '<br/><br/>', $html);
+    // Strip leading breaks at document start
+    $html = preg_replace('/^(<br\s*\/?>(\s|&nbsp;)*)+/i', '', $html);
+    return trim($html);
+}
+
 $value = get_custom_field_value($proposal->id, 1, 'proposal');
-if ($value != '') {
+if (trim(strip_tags($value)) != '') {
     $pdf->Ln(5);
     $pdf->SetFont($font_name, 'B', $font_size);
     $pdf->Cell(0, 0, 'Notes:', 0, 1, 'L', 0, '', 0);
     $pdf->SetFont($font_name, '', $font_size);
     $pdf->Ln(2);
-    $pdf->writeHTMLCell('', '', '', '', $value, 0, 1, false, true, 'L', true);
+    $pdf->writeHTMLCell('', '', '', '', clean_html_for_pdf($value), 0, 1, false, true, 'L', true);
 }
 
 if (!empty(get_bank_details($proposal->company_id))) {
@@ -223,7 +261,7 @@ if (!empty($proposal->terms)) {
     $pdf->Cell(0, 0, _l('terms_and_conditions') . ':', 0, 1, 'L', 0, '', 0);
     $pdf->SetFont($font_name, '', $font_size);
     $pdf->Ln(2);
-    $pdf->writeHTMLCell('', '', '', '', $proposal->terms, 0, 1, false, true, 'L', true);
+    $pdf->writeHTMLCell('', '', '', '', clean_html_for_pdf($proposal->terms), 0, 1, false, true, 'L', true);
 }
 
 $pdf->Ln(6);
@@ -234,10 +272,10 @@ $pdf->Ln(2);
 $pdf->writeHTMLCell('', '', '', '', _l('proposal_declaration_text'), 0, 1, false, true, 'L', true);
 
 $pdf->Ln(10);
-$signature_table = '<table width="98%" cellpadding="6" border="1">
+$signature_table = '<table width="98%" cellpadding="6" border="0">
 <tr>
     <td width="50%"><strong>' . _l('proposal_client_signature') . '</strong><br /><br /><br /><br /><br /></td>
-    <td width="50%"><strong>' . _l('proposal_for_company') . ' ' . pdf_company_value($proposal->company_id, 'name') . '</strong><br />' . pdf_stamp_url($proposal->company_id) . '</td>
+    <td width="50%" align="center"><strong>' . _l('proposal_for_company') . ' ' . pdf_company_value($proposal->company_id, 'name') . '</strong><br />' . str_replace('width="120px"', 'width="240px"', pdf_stamp_url($proposal->company_id)) . '</td>
 </tr>
 </table>';
 $pdf->writeHTML($signature_table, true, false, false, false, '');
