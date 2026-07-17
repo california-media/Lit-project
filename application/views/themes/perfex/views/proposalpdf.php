@@ -54,7 +54,7 @@ $tblclient .= '
 $tblclient .= '
 <tr>
     <td>' . format_proposal_info($proposal, 'pdf') . '</td>
-    <td><b>Number: </b>'.$number.'
+    <td><b>Quote No: </b>'.$number.'
         <br /><b>Subject: </b>'.$proposal->subject.'
         <br />
         <b>' . _l('proposal_date')  . ': </b>'. ' ' . date('d M, Y',strtotime($proposal->date)) .
@@ -127,27 +127,27 @@ $total_after_discount  = $total_before_discount - (float) $proposal->discount_to
 
 $items_html .= '
 <tr>
-    <td align="right" width="84%"><strong>' . _l('estimate_subtotal') . '</strong></td>
+    <td align="right" width="85%"><strong>' . _l('estimate_subtotal') . '</strong></td>
     <td align="right" width="15%"> ' . app_format_money($proposal->subtotal, $proposal->currency_name) . '</td>
 </tr>';
 
 if ((int)$proposal->adjustment != 0) {
     $items_html .= '<tr>
-    <td align="right" width="84%"><strong>' . _l('estimate_adjustment') . '</strong></td>
+    <td align="right" width="85%"><strong>' . _l('estimate_adjustment') . '</strong></td>
     <td align="right" width="15%">' . app_format_money($proposal->adjustment, $proposal->currency_name) . '</td>
 </tr>';
 }
 
 $items_html .= '
 <tr>
-    <td align="right" width="84%"><strong>' . _l('proposal_total_before_discount') . '</strong></td>
+    <td align="right" width="85%"><strong>' . _l('proposal_total_before_discount') . '</strong></td>
     <td align="right" width="15%">' . app_format_money($total_before_discount, $proposal->currency_name) . '</td>
 </tr>';
 
 if (is_sale_discount_applied($proposal)) {
     $items_html .= '
     <tr>
-        <td align="right" width="84%"><strong>' . _l('estimate_discount');
+        <td align="right" width="85%"><strong>' . _l('estimate_discount');
     if (is_sale_discount($proposal, 'percent')) {
         $items_html .= ' (' . app_format_number($proposal->discount_percent, true) . '%)';
     }
@@ -158,28 +158,27 @@ if (is_sale_discount_applied($proposal)) {
 
     $items_html .= '
     <tr>
-        <td align="right" width="84%"><strong>' . _l('proposal_total_after_discount') . '</strong></td>
+        <td align="right" width="85%"><strong>' . _l('proposal_total_after_discount') . '</strong></td>
         <td align="right" width="15%">' . app_format_money($total_after_discount, $proposal->currency_name) . '</td>
     </tr>';
 }
 
 foreach ($items->taxes() as $tax) {
     $items_html .= '<tr>
-    <td align="right" width="84%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
+    <td align="right" width="85%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
     <td align="right" width="15%">' . app_format_money($tax['total_tax'], $proposal->currency_name) . '</td>
 </tr>';
 }
 $items_html .= '
 <tr style="background-color:#f0f0f0;">
-    <td align="right" width="84%"><strong>' . _l('estimate_total') . '</strong></td>
+    <td align="right" width="85%"><strong>' . _l('estimate_total') . '</strong></td>
     <td align="right" width="15%">' . app_format_money($proposal->total, $proposal->currency_name) . '</td>
 </tr>';
+$items_html .= '
+<tr>
+    <td colspan="2"><strong>Amount in Words: </strong>' . $CI->numberword->convert($proposal->total, $proposal->currency_name) . '</td>
+</tr>';
 $items_html .= '</table>';
-
-if (get_option('total_to_words_enabled') == 1) {
-    $items_html .= '<br /><br /><br />';
-    $items_html .= '<strong style="text-align:center;">' . _l('num_word') . ': ' . $CI->numberword->convert($proposal->total, $proposal->currency_name) . '</strong>';
-}
 
 $proposal->content = str_replace('{proposal_items}', $items_html, $proposal->content);
 
@@ -195,8 +194,6 @@ $proposal->content
 EOF;
 
 $pdf->writeHTML($html, true, false, true, false, '');
-
-// $pdf->Ln(8);
 
 // Strip Microsoft Word/Office paste markup so TCPDF can render bold and spacing correctly
 function clean_html_for_pdf($html) {
