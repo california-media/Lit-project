@@ -220,14 +220,23 @@ if (isset($estimate)) {
                                     <input type="hidden" name="adjustment_type" value="<?= $adj_type_p; ?>">
                                     <div class="input-group-addon">
                                         <div class="dropdown">
-                                            <a class="dropdown-toggle" href="#" id="dropdown_adjustment_type_p"
+                                            <a class="dropdown-toggle" href="javascript:void(0)" id="dropdown_menu_adjustment_type"
                                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <span class="adjustment-type-selected"><?= $adj_is_pct_p ? '%' : _l('discount_fixed_amount'); ?></span>
+                                                <span class="adjustment-total-type-selected">
+                                                    <?= $adj_is_pct_p ? '%' : _l('discount_fixed_amount'); ?>
+                                                </span>
                                                 <span class="caret"></span>
                                             </a>
-                                            <ul class="dropdown-menu" id="adjustment-type-dropdown">
-                                                <li><a href="#" class="adjustment-total-type adjustment-type-percent<?= $adj_is_pct_p ? ' selected' : ''; ?>">%</a></li>
-                                                <li><a href="#" class="adjustment-total-type adjustment-type-fixed<?= !$adj_is_pct_p ? ' selected' : ''; ?>"><?= _l('discount_fixed_amount'); ?></a></li>
+                                            <ul class="dropdown-menu" id="adjustment-total-type-dropdown"
+                                                aria-labelledby="dropdown_menu_adjustment_type">
+                                                <li>
+                                                    <a href="javascript:void(0)" class="adjustment-total-type adjustment-type-percent<?= $adj_is_pct_p ? ' selected' : ''; ?>">%</a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript:void(0)" class="adjustment-total-type adjustment-type-fixed<?= !$adj_is_pct_p ? ' selected' : ''; ?>">
+                                                        <?= _l('discount_fixed_amount'); ?>
+                                                    </a>
+                                                </li>
                                             </ul>
                                         </div>
                                     </div>
@@ -373,48 +382,6 @@ if (isset($estimate)) {
                         </div>
                     </td>
                     <td class="discount-total"></td>
-                </tr>
-                <?php
-                    $adj_type_e = (isset($estimate) && !empty($estimate->adjustment_type)) ? $estimate->adjustment_type : 'fixed';
-                    $adj_is_pct_e = ($adj_type_e === 'percent');
-                ?>
-                <tr id="adjustment_area">
-                    <td>
-                        <div class="row">
-                            <div class="col-md-7">
-                                <span class="bold tw-text-neutral-700"><?= _l('estimate_adjustment'); ?></span>
-                            </div>
-                            <div class="col-md-5">
-                                <div class="input-group">
-                                    <input type="number" data-toggle="tooltip"
-                                        data-title="<?= _l('numbers_not_formatted_while_editing'); ?>"
-                                        value="<?php echo isset($estimate) ? $estimate->adjustment : 0; ?>"
-                                        class="form-control pull-left input-adjustment-fixed<?= $adj_is_pct_e ? ' hide' : ''; ?>"
-                                        name="adjustment" min="0">
-                                    <input type="number" data-toggle="tooltip"
-                                        data-title="<?= _l('numbers_not_formatted_while_editing'); ?>"
-                                        value="<?php echo $adj_is_pct_e && isset($estimate) ? $estimate->adjustment_percent : 0; ?>"
-                                        class="form-control pull-left input-adjustment-percent<?= $adj_is_pct_e ? '' : ' hide'; ?>"
-                                        name="adjustment_percent" min="0" max="100">
-                                    <input type="hidden" name="adjustment_type" value="<?= $adj_type_e; ?>">
-                                    <div class="input-group-addon">
-                                        <div class="dropdown">
-                                            <a class="dropdown-toggle" href="#" id="dropdown_adjustment_type_e"
-                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <span class="adjustment-type-selected"><?= $adj_is_pct_e ? '%' : _l('discount_fixed_amount'); ?></span>
-                                                <span class="caret"></span>
-                                            </a>
-                                            <ul class="dropdown-menu" id="adjustment-type-dropdown">
-                                                <li><a href="#" class="adjustment-total-type adjustment-type-percent<?= $adj_is_pct_e ? ' selected' : ''; ?>">%</a></li>
-                                                <li><a href="#" class="adjustment-total-type adjustment-type-fixed<?= !$adj_is_pct_e ? ' selected' : ''; ?>"><?= _l('discount_fixed_amount'); ?></a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="adjustment"></td>
                 </tr>
                 <?php } ?>
                 <tr>

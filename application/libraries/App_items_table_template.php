@@ -222,7 +222,7 @@ abstract class App_items_table_template
             if (count($item['taxes']) > 0) {
                 foreach ($item['taxes'] as $tax) {
                     $item_tax = '';
-                    if ((count($item['taxes']) > 1 && get_option('remove_tax_name_from_item_table') == false) || get_option('remove_tax_name_from_item_table') == false || multiple_taxes_found_for_item($item['taxes'])) {
+                    if (get_option('remove_tax_name_from_item_table') == false) {
                         $tmp      = explode('|', $tax['taxname']);
                         $item_tax = $tmp[0] . ' ' . e(app_format_number($tmp[1])) . '%<br />';
                     } else {

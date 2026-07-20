@@ -2687,17 +2687,17 @@ $(function () {
 
   $("body").on("click", ".adjustment-total-type", function (e) {
     e.preventDefault();
-    $("#adjustment-type-dropdown").find(".adjustment-total-type").removeClass("selected");
+    $("#adjustment-total-type-dropdown").find(".adjustment-total-type").removeClass("selected");
     $(this).addClass("selected");
-    $(".adjustment-type-selected").html($(this).text());
+    $(".adjustment-total-type-selected").html($(this).text());
     var isPercent = $(this).hasClass("adjustment-type-percent");
     $('input[name="adjustment_type"]').val(isPercent ? "percent" : "fixed");
     if (isPercent) {
       $(".input-adjustment-fixed").addClass("hide");
-      $(".input-adjustment-percent").removeClass("hide");
+      $(".input-adjustment-percent").removeClass("hide").focus();
     } else {
       $(".input-adjustment-percent").addClass("hide");
-      $(".input-adjustment-fixed").removeClass("hide");
+      $(".input-adjustment-fixed").removeClass("hide").focus();
     }
     calculate_total();
   });
@@ -7596,7 +7596,7 @@ function calculate_total() {
   });
 
   // Percent adjustment: convert % of subtotal to fixed amount
-  if ($(".adjustment-total-type.selected").hasClass("adjustment-type-percent")) {
+  if ($("#adjustment-total-type-dropdown .adjustment-type-percent").hasClass("selected")) {
     var adj_pct_val = parseFloat($('input[name="adjustment_percent"]').val()) || 0;
     var adj_computed = accounting.toFixed((subtotal * adj_pct_val) / 100, app.options.decimal_places);
     adjustment = String(adj_computed);
